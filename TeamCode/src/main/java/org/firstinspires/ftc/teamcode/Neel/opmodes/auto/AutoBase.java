@@ -42,29 +42,42 @@ public abstract class AutoBase extends LinearOpMode {
   }
 
   public void waitForAim(double timeoutInSec) {
-    ElapsedTime aimTimer = new ElapsedTime();
-    while(opModeIsActive() &&  aimTimer.seconds() < timeoutInSec) {
+    ElapsedTime timer = new ElapsedTime();
+    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
       robot.update();
       if (robot.turret.isAimed()) {
         break;
       }
-      telemetry.addData("aiming", "waited %.1f sec", aimTimer.seconds());
+      telemetry.addData("aiming", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
-    telemetry.addData("aiming", "ready");
+    telemetry.addData("aiming", "READY");
     telemetry.update();
   }
   public void waitForFlywheel(double timeoutInSec) {
-    ElapsedTime aimTimer = new ElapsedTime();
-    while(opModeIsActive() &&  aimTimer.seconds() < timeoutInSec) {
+    ElapsedTime timer = new ElapsedTime();
+    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
       robot.update();
       if (robot.shooter.atSpeed()) {
         break;
       }
-      telemetry.addData("flywheel", "waited %.1f sec", aimTimer.seconds());
+      telemetry.addData("flywheel", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
-    telemetry.addData("flywheel", "aimed");
+    telemetry.addData("flywheel", "READY");
+    telemetry.update();
+  }
+  public void waitForTag(double timeoutInSec) {
+    ElapsedTime timer = new ElapsedTime();
+    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
+      robot.update();
+      if (robot.turret.isTagVisible()) {
+        break;
+      }
+      telemetry.addData("wait for tag", "waited %.1f sec", timer.seconds());
+      telemetry.update();
+    }
+    telemetry.addData("wait for tag", "FOUND");
     telemetry.update();
   }
   public void aimAndShoot() {
