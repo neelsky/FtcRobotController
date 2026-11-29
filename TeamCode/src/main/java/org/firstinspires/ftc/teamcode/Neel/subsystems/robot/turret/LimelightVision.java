@@ -106,6 +106,9 @@ public class LimelightVision {
     }
 
     for (LLResultTypes.FiducialResult fiducial : fiducials) {
+      if (!alliance.isHiveTag(fiducial.getFiducialId())) {
+        continue;
+      }
       fidResult = fiducial;
       Pose3D pose = fiducial.getTargetPoseRobotSpace();
       Double offset = this.tagOffsetMap.get(fiducial.getFiducialId());
