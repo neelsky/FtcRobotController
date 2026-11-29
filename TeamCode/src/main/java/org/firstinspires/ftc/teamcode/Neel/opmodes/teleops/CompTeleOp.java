@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.teleops;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.old.Aimer;
@@ -9,6 +10,7 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.old.Vision;
 
+@Disabled
 public abstract class CompTeleOp extends LinearOpMode {
     protected abstract Alliance alliance();
 

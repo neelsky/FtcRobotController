@@ -1,32 +1,34 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.teleops;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.RobotContainer;
 
-@TeleOp(name = "Odometry Turret Shooting", group = "Glitch")
-public class OdometryTurretShooting extends LinearOpMode {
+public abstract class DefaultDrive extends LinearOpMode {
+    protected abstract Alliance alliance();
     public static double MULTIPLIER_STEP = 0.02;
     public static double MULTIPLIER_MIN = 0.5;
     public static double MULTIPLIER_MAX = 1.5;
 
-    private RobotContainer robot;
-    private double shotMultiplier = 1.0;
-    private boolean multUpWas = false;
-    private boolean multDownWas = false;
+    protected RobotContainer robot;
+    protected double shotMultiplier = 1.0;
+    protected boolean multUpWas = false;
+    protected boolean multDownWas = false;
 
+    public void opInit() {
+        //            aim.initLoop(gamepad1.x, gamepad1.b, gamepad1.back);
+        robot.light.update();
+        telemetry.update();
+    }
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry.setMsTransmissionInterval(11);
         robot = new RobotContainer(hardwareMap, Alliance.BLUE);
 
         while (opModeInInit()) {
-//            aim.initLoop(gamepad1.x, gamepad1.b, gamepad1.back);
-            robot.light.update();
-            telemetry.update();
+            opInit();
         }
 
 //        aim.start();
@@ -47,7 +49,7 @@ public class OdometryTurretShooting extends LinearOpMode {
                 robot.transfer.runBackward();
             }
 
-            robot.drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x * 1.1, gamepad1.right_stick_x);
+            drive();
             runIntakeButtons();
 
             if (gamepad1.right_bumper) {
@@ -101,5 +103,9 @@ public class OdometryTurretShooting extends LinearOpMode {
         if (gamepad2.dpad_left) {
             robot.intake.flowerDown();
         }
+    }
+
+    public void drive() {
+        robot.drivetrain.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x * 1.1, gamepad1.right_stick_x);
     }
 }
