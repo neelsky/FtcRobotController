@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
-
-@Autonomous(name = "Turret Auto Blue", group = "Glitch", preselectTeleOp = "Odometry Turret Shooting")
-public class TurretAutoBlue extends TurretAuto {
+@Disabled
+@Autonomous(name = "AutoRed", group = "Glitch")
+public class BasicAutoRed extends BasicAuto {
     @Override
     protected Alliance alliance() {
-        return Alliance.BLUE;
+        return Alliance.RED;
     }
 }

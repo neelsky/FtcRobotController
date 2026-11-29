@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Neel.subsystems.robot;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -57,6 +58,20 @@ public class RobotContainer {
     intake.stop();
   }
 
+  public void setPose(Pose startingPose) {
+    follower.setPose(startingPose);
+  }
+
+  public void startShooting() {
+    intake.start();
+    transfer.forceFeed();
+  }
+
+  public void stopShooting() {
+    transfer.runBackward();
+  }
+
+
   public void addTelemetry(Telemetry telemetry) {
     telemetry.addData("READY TO SHOOT", !turret.isAimKnown() ? "NO - looking for the tags"
         : !turret.canReach() ? "NO - turret at its limit"
@@ -70,4 +85,5 @@ public class RobotContainer {
     shooter.addTelemetry(telemetry);
     transfer.addTelemetry(telemetry);
   }
+
 }
