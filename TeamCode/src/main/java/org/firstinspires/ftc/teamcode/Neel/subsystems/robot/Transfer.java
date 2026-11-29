@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret;
+package org.firstinspires.ftc.teamcode.Neel.subsystems.robot;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
 
 public class Transfer {
     public static double FEED_VELOCITY = -5600;
@@ -166,7 +167,7 @@ public class Transfer {
     }
 
     public void forceFeed() {
-        feeding = false;
+        feeding = true;
         paused = false;
         status = "FORCE FEEDING";
         transfer.setVelocity(FEED_VELOCITY);

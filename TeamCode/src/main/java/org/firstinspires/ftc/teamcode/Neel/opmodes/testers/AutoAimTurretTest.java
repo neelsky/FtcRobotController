@@ -7,9 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Drivetrain;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.turret.AutoAimTurret;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.AutoAimTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 /**

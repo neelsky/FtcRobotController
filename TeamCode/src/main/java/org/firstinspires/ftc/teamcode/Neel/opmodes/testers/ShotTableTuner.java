@@ -12,10 +12,9 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Drivetrain;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Intake;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Transfer;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Turret;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Transfer;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.aim.OdometryAim;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.turret.AutoAimTurret;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.AutoAimTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @TeleOp(name = "Shot Table Tuner", group = "Glitch")
@@ -107,10 +106,10 @@ public class ShotTableTuner extends LinearOpMode {
                 intakePulling = false;
             }
             if (gamepad2.dpad_right) {
-                intake.flowerRight();
+                intake.flowerUp();
             }
             if (gamepad2.dpad_left) {
-                intake.flowerLeft();
+                intake.flowerDown();
             }
 
             // Odometry Reset Controls

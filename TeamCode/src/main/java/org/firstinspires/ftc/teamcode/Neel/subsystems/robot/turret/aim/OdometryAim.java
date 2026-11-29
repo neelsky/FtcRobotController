@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.FIELD;
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
+@Deprecated
 public class OdometryAim {
     public static double AUTO_POSE_MAX_AGE_S = 120;
     public static double SAVED_FILE_MAX_AGE_S = 120;

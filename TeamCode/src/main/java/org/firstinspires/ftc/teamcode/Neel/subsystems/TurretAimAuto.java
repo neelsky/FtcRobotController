@@ -14,6 +14,7 @@ import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.PIVOT_
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.PIVOT_Y;
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
+@Deprecated
 public final class TurretAimAuto {
     public static double TURRET_ZERO_POS = 0.5;
     public static double TURRET_ZERO_FROM_FRONT_DEG = 180;

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Neel.subsystems.turret;
+package org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
@@ -9,7 +9,6 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.LimelightVision;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 
 /**
@@ -100,7 +99,7 @@ public class AutoAimTurret {
             return;
         }
 
-        OdometryAim odometryAim = aimWithOdometry(robotPose, this.targetPos);
+        OdometryAimData odometryAimData = aimWithOdometry(robotPose, this.targetPos);
         vision.update();
 
         // Fuse vision angle if valid, otherwise rely on odometry
@@ -110,8 +109,8 @@ public class AutoAimTurret {
             this.distanceToTargetInches = vision.getDistance();
             aimSource = "Limelight Vision (" + vision.getTagUsed() + " tags)";
         } else {
-            calculatedTargetAngleDeg = odometryAim.angleDegree;
-            distanceToTargetInches = odometryAim.distance;
+            calculatedTargetAngleDeg = odometryAimData.angleDegree;
+            distanceToTargetInches = odometryAimData.distance;
             aimSource = "Odometry";
         }
 
@@ -144,8 +143,8 @@ public class AutoAimTurret {
         return this.angularVelocityCompensation;
     }
 
-    public OdometryAim aimWithOdometry(Pose robotPose, Position targetPos) {
-      OdometryAim aimData = new OdometryAim();
+    public OdometryAimData aimWithOdometry(Pose robotPose, Position targetPos) {
+      OdometryAimData aimData = new OdometryAimData();
 
       // 1. Calculate turret world coordinates based on robot offsets
       double robotHeadingRad = robotPose.getHeading();
@@ -264,6 +263,10 @@ public class AutoAimTurret {
 
     public void setP(double p) {
         this.p = p;
+    }
+
+    public boolean isTagVisible() {
+        return vision.isTagVisible();
     }
 
     /**

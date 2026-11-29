@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.Neel.opmodes.teleops.OdometryTurretShooting;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Turret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @TeleOp(name = "Turret Test", group = "Glitch")
@@ -22,7 +23,7 @@ public class TurretTest extends LinearOpMode {
         Servo turret = hardwareMap.get(Servo.class, "turret");
         GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,
                 Constants.localizerConstants.hardwareMapName);
-        double position = OdometryTurretShooting.TURRET_ZERO_POS;
+        double position = Turret.TURRET_ZERO_POS;
         String check = "straight back";
         boolean leftWas = false, rightWas = false, lbWas = false, rbWas = false;
 
@@ -67,7 +68,7 @@ public class TurretTest extends LinearOpMode {
                 check = "the robot's RIGHT side";
             }
             if (gamepad1.a) {
-                position = positionFor(OdometryTurretShooting.TURRET_LIMIT_DEG);
+                position = positionFor(Turret.TURRET_LIMIT_DEG);
 
             }
 
@@ -95,9 +96,9 @@ public class TurretTest extends LinearOpMode {
     }
 
     private double positionFor(double angleDeg) {
-        double units = angleDeg / OdometryTurretShooting.TURRET_DEGREES_PER_UNIT;
-        return OdometryTurretShooting.TURRET_HIGHER_IS_LEFT
-                ? OdometryTurretShooting.TURRET_ZERO_POS + units
-                : OdometryTurretShooting.TURRET_ZERO_POS - units;
+        double units = angleDeg / Turret.TURRET_DEGREES_PER_UNIT;
+        return Turret.TURRET_HIGHER_IS_LEFT
+                ? Turret.TURRET_ZERO_POS + units
+                : Turret.TURRET_ZERO_POS - units;
     }
 }

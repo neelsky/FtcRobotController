@@ -35,6 +35,8 @@ public class Shooter {
 
     private final DcMotorEx outtake;
     private final ElapsedTime loopTimer = new ElapsedTime();
+    private double distanceInches = 0;
+    private boolean started = false;
     private int goalVelocity = 0;
     private int lastGoal = 0;
     private double velocity = 0;
@@ -113,6 +115,19 @@ public class Shooter {
         return power;
     }
 
+    public double getDistanceInches() {
+        return distanceInches;
+    }
+
+    public void setDistanceInches(double distanceInches) {
+        this.distanceInches = distanceInches;
+        if (started) {
+            this.goalVelocity = velocityForDistance(this.distanceInches);
+        } else {
+            this.goalVelocity = 0;
+        }
+    }
+
     public boolean atSpeed() {
         return goalVelocity > 0 && velocity >= goalVelocity * READY_AT && velocity <= goalVelocity * TOO_FAST_AT;
     }
@@ -180,9 +195,14 @@ public class Shooter {
     }
 
     public void stop() {
+        started = false;
         goalVelocity = 0;
         power = 0;
         outtake.setPower(0);
+    }
+
+    public void start() {
+        started = true;
     }
 
     public void addTelemetry(Telemetry telemetry) {

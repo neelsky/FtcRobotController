@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap;
 import java.util.ArrayList;
 import java.util.List;
 
+@Deprecated
 public class LimelightAim {
     public static int PIPELINE = 0;
     public static double MAX_AGE_MS = 150;

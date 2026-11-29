@@ -3,24 +3,22 @@ package org.firstinspires.ftc.teamcode.Neel.opmodes.teleops;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Drivetrain;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Intake;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.RobotContainer;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Transfer;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Transfer;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.StatusLight;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Turret;
 
-@TeleOp(name = "Kekoa Drive", group = "Glitch")
+@TeleOp(name = "Field Centric Drive", group = "Glitch")
 public class KekoaDrive extends LinearOpMode {
     public static double STRAFE_BOOST = 1.1;
     public static boolean ALWAYS_REV = true;
+    private RobotContainer robot;
 
-    private Turret aim;
-    private Drivetrain drivetrain;
-    private Shooter shooter;
-    private Transfer transfer;
-    private Intake intake;
-    private StatusLight light;
     private double shotMultiplier = 1.0;
     private boolean multUpWas = false;
     private boolean multDownWas = false;
@@ -30,113 +28,77 @@ public class KekoaDrive extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry.setMsTransmissionInterval(11);
-        aim = new Turret(hardwareMap);
-        drivetrain = new Drivetrain(hardwareMap, false);
-        shooter = new Shooter(hardwareMap);
-        transfer = new Transfer(hardwareMap);
-        intake = new Intake(hardwareMap);
-        light = new StatusLight(hardwareMap);
+        robot = new RobotContainer(hardwareMap, Alliance.BLUE);
 
         while (opModeInInit()) {
-            aim.initLoop(gamepad1.x, gamepad1.b, gamepad1.back);
-            OdometryTurretShooting.TURRET_HIGHER_IS_LEFT = Turret.TURRET_HIGHER_IS_LEFT;
-            light.showAimed(false);
+//            aim.initLoop(gamepad1.x, gamepad1.b, gamepad1.back);
+            Turret.TURRET_HIGHER_IS_LEFT = Turret.TURRET_HIGHER_IS_LEFT;
+            robot.light.update();
             telemetry.addLine("KEKOA DRIVE: field oriented. Gamepad 1 Y = forward is the way the robot faces now.");
-            aim.addInitTelemetry(telemetry);
-            telemetry.addData("lights", light.status());
             telemetry.update();
         }
 
-        aim.start();
-        aim.getFollower().updatePose();
-        forwardHeadingRad = aim.getFieldHeadingRad();
+
+        forwardHeadingRad = robot.getFieldHeadingRad();
         while (opModeIsActive()) {
-            boolean shooting = gamepad2.right_trigger > 0.1;
-            aim.update(gamepad1.back, gamepad1.right_stick_x, shooting, gamepad2.y);
-            OdometryTurretShooting.TURRET_HIGHER_IS_LEFT = Turret.TURRET_HIGHER_IS_LEFT;
+            robot.update();
 
             runMultiplierButtons();
-            if (!shooting && !ALWAYS_REV) {
-                shooter.setGoal(0);
-            } else if (aim.isAimKnown()) {
-                setShotGoal(aim.getDistanceToCell());
+
+            if (gamepad2.right_trigger > 0.1) {
+                robot.shooter.start();
             } else {
-                shooter.useDefaultIfOff();
+                robot.shooter.stop();
             }
-            shooter.update();
+
             if (gamepad2.left_trigger > 0.1) {
-                transfer.forceFeed();
+                robot.transfer.forceFeed();
             } else {
-                transfer.runTriggerFeed(shooter, shooting, aim.isAimed());
+                robot.transfer.runBackward();
             }
 
             if (gamepad1.y) {
-                forwardHeadingRad = aim.getFieldHeadingRad();
+                forwardHeadingRad = robot.getFieldHeadingRad();
             }
             driveFieldOriented();
             runIntakeButtons();
 
             if (gamepad1.right_bumper) {
-                if (!ALWAYS_REV) {
-                    shooter.stop();
-                    transfer.stop();
-                }
-                intake.setIntake(0);
-                intakePulling = false;
-            }
-            if (intakePulling && !transfer.isFeeding() && gamepad2.left_trigger <= 0.1) {
-                transfer.runBackward();
+                robot.shooter.stop();
+                robot.transfer.stop();
+                robot.intake.setIntake(0);
             }
 
-            updateLight();
-            telemetry.addData("READY TO SHOOT", !aim.isAimKnown() ? "NO - looking for the tags"
-                    : !aim.canReach() ? "NO - turret at its limit"
-                    : !aim.isTurretReady() ? "NO - turret turning"
-                    : !aim.cameraAgrees() ? "NO - camera says the turret isn't there yet"
-                    : !flywheelAtSpeed() ? "AIMED - flywheel spinning up"
-                    : "YES");
-            telemetry.addData("driving", "field oriented (gamepad 1 Y = reset forward) | robot %.0f° from forward",
-                    Math.toDegrees(wrap(aim.getFieldHeadingRad() - forwardHeadingRad)));
-            telemetry.addData("flywheel", ALWAYS_REV ? "always revved up" : "spins up when you shoot");
-            aim.addTelemetry(telemetry);
-            telemetry.addData("lights", light.status());
-            telemetry.addData("flower intake", intake.hasFlower() ? "gamepad 2 dpad right / left" : "NOT FOUND: add a servo named flowerIntake to the config");
-            telemetry.addData("shot multiplier", "x%.2f   (gamepad 2: dpad up/down = %.2f steps, A = reset)", shotMultiplier, OdometryTurretShooting.MULTIPLIER_STEP);
-            shooter.addTelemetry(telemetry);
-            transfer.addTelemetry(telemetry);
+            if (gamepad1.y) {
+                robot.follower.setPose(FieldMap.LEFT_CORNER_POSE);
+            }
+            if (gamepad1.a) {
+                robot.follower.setPose(FieldMap.RIGHT_CORNER_POSE);
+            }
+
+            robot.addTelemetry(telemetry);
             telemetry.update();
         }
 
-        shooter.stop();
-        transfer.stop();
-        intake.stop();
-        aim.stop();
+        robot.stop();
     }
 
     private void driveFieldOriented() {
         double forward = -gamepad1.left_stick_y;
         double right = gamepad1.left_stick_x;
         double turn = gamepad1.right_stick_x;
-        double theta = aim.getFieldHeadingRad() - forwardHeadingRad;
+        double theta = robot.getFieldHeadingRad() - forwardHeadingRad;
         double cos = Math.cos(theta);
         double sin = Math.sin(theta);
         double robotForward = forward * cos - right * sin;
         double robotRight = forward * sin + right * cos;
-        drivetrain.drive(robotForward, robotRight * STRAFE_BOOST, turn);
+        robot.drivetrain.drive(robotForward, robotRight * STRAFE_BOOST, turn);
     }
 
     private static double wrap(double radians) {
         while (radians > Math.PI) radians -= 2 * Math.PI;
         while (radians <= -Math.PI) radians += 2 * Math.PI;
         return radians;
-    }
-
-    private void updateLight() {
-        light.showAimed(aim.isAimed());
-    }
-
-    private boolean flywheelAtSpeed() {
-        return shooter.atSpeed();
     }
 
     private void runMultiplierButtons() {
@@ -153,33 +115,22 @@ public class KekoaDrive extends LinearOpMode {
         multDownWas = gamepad2.dpad_down;
     }
 
-    private void setShotGoal(double distanceIn) {
-        double velocity = OdometryTurretShooting.shotVelocityFor(distanceIn);
-        if (velocity <= 0) {
-            shooter.useDefaultIfOff();
-            return;
-        }
-        shooter.setGoal((int) Math.round(velocity * shotMultiplier));
-    }
 
     private void runIntakeButtons() {
         if (gamepad1.dpad_up) {
-            intake.setIntake(Intake.IN_POWER);
-            intakePulling = false;
+            robot.intake.start();
         }
         if (gamepad1.dpad_down) {
-            intake.setIntake(Intake.OUT_POWER);
-            intakePulling = true;
+            robot.intake.reverse();
         }
         if (gamepad1.dpad_left) {
-            intake.setIntake(0);
-            intakePulling = false;
+            robot.intake.stop();
         }
         if (gamepad2.dpad_right) {
-            intake.flowerRight();
+            robot.intake.flowerUp();
         }
         if (gamepad2.dpad_left) {
-            intake.flowerLeft();
+            robot.intake.flowerDown();
         }
     }
 }

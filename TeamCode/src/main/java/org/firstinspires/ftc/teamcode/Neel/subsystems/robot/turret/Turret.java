@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.aim.OdometryA
 
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
+@Deprecated
 public class Turret {
     public static double TURRET_ZERO_POS = 0.5;
     public static double TURRET_DEGREES_PER_UNIT = 305;
