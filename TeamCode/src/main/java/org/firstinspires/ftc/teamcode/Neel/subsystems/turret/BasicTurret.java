@@ -66,7 +66,7 @@ public class BasicTurret {
    * Moves the turret back to 0 degrees (zero position 0.5).
    */
   public void init() {
-    setAngle(0.0);
+//    setAngle(0.0);
     setAngle(getCurrentAngleDeg());
   }
 

@@ -46,6 +46,7 @@ public class AutoAimTurret {
     private String aimSource = "None";
     private double latency;
     private ElapsedTime latencyTimer = new ElapsedTime();
+    private double p = 0.1;
 
     /**
      * Constructs AutoTurret using a HardwareMap and specified Alliance.
@@ -105,9 +106,9 @@ public class AutoAimTurret {
         // Fuse vision angle if valid, otherwise rely on odometry
         if (vision.isTagVisible()) {
             // Vision provides relative offset to target
-            calculatedTargetAngleDeg = basicTurret.getCurrentAngleDeg() + vision.getAngle();
-            distanceToTargetInches = vision.getDistance();
-            aimSource = "Limelight Vision (" + vision.getTagsUsed() + " tags)";
+            this.calculatedTargetAngleDeg = basicTurret.getCurrentAngleDeg() + vision.getAngle()*p;
+            this.distanceToTargetInches = vision.getDistance();
+            aimSource = "Limelight Vision (" + vision.getTagUsed() + " tags)";
         } else {
             calculatedTargetAngleDeg = odometryAim.angleDegree;
             distanceToTargetInches = odometryAim.distance;
@@ -118,10 +119,19 @@ public class AutoAimTurret {
 
         calculatedTargetAngleDeg += updateAngularVelocityCompensation();
 
-        basicTurret.setAngle(calculatedTargetAngleDeg);
+        basicTurret.setAngle(clampAngle(calculatedTargetAngleDeg));
         // shooter.setDistance(distanceToTargetInches);
     }
 
+    public double clampAngle(double angle) {
+        if (angle > 180) {
+            return angle -360;
+        }
+        if (angle < -180) {
+            return angle + 360;
+        }
+        return angle;
+    }
     public void updateLatency() {
         latency = latencyTimer.seconds();
         latencyTimer.reset();
@@ -153,7 +163,7 @@ public class AutoAimTurret {
       double dy = targetPos.unit.toInches(targetPos.y) - turretWorldY;
       aimData.distance = Math.hypot(dx, dy);
 
-      double targetBearingDeg = -Math.toDegrees(Math.atan2(dx, dy));
+      double targetBearingDeg = Math.toDegrees(Math.atan2(dy, dx));
 
       // 3. Compute target turret angle relative to robot heading
       aimData.angleDegree = normalizeDegrees(targetBearingDeg - robotHeadingDeg - TURRET_ZERO_FROM_FRONT_DEG);
@@ -175,6 +185,7 @@ public class AutoAimTurret {
     /**
      * Checks if the target angle is within the turret's reach.
      */
+
     public boolean canReach() {
         return basicTurret.canReach(calculatedTargetAngleDeg);
     }
@@ -247,6 +258,14 @@ public class AutoAimTurret {
         return AngleUnit.normalizeDegrees(angleDeg);
     }
 
+    public double getP() {
+        return p;
+    }
+
+    public void setP(double p) {
+        this.p = p;
+    }
+
     /**
      * Displays subsystem diagnostic telemetry.
      */
@@ -256,8 +275,12 @@ public class AutoAimTurret {
         } else {
             telemetry.addData("Target Position", "(%.1f, %.1f)", targetPos.x, targetPos.y);
         }
+
+        vision.addTelemetry(telemetry);
+
         telemetry.addData("Turret Aim Source", aimSource);
         telemetry.addData("Turret Target Angle", "%.1f°", calculatedTargetAngleDeg);
+        telemetry.addData("Vision Angle", "%.1f°", vision.getAngle());
         telemetry.addData("Turret Current Angle", "%.1f°", basicTurret.getCurrentAngleDeg());
         telemetry.addData("Distance to Target", "%.1f in", distanceToTargetInches);
         telemetry.addData("Turret Aimed", isAimed() ? "READY" : "TURNING");

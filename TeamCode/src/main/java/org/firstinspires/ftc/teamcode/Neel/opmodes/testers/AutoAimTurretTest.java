@@ -70,6 +70,13 @@ public class AutoAimTurretTest extends LinearOpMode {
                 follower.setPose(new Pose(0, 0, AngleUnit.Pif));
             }
 
+            if (gamepad1.dpad_up) {
+                autoAimTurret.setP(autoAimTurret.getP()+0.01);
+            }
+            if (gamepad1.dpad_down) {
+                autoAimTurret.setP(autoAimTurret.getP()-0.01);
+            }
+
             xWasPressed = gamepad1.x;
             bWasPressed = gamepad1.b;
             yWasPressed = gamepad1.y;
@@ -82,6 +89,7 @@ public class AutoAimTurretTest extends LinearOpMode {
             telemetry.addData("Status", "Running");
             telemetry.addData("Robot Pose", "X: %.1f in, Y: %.1f in, Heading: %.1f°",
                     currentPose.getX(), currentPose.getY(), Math.toDegrees(currentPose.getHeading()));
+            telemetry.addData(" P", autoAimTurret.getP());
             autoAimTurret.addTelemetry(telemetry);
             telemetry.update();
         }

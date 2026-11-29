@@ -25,8 +25,8 @@ public class FieldMap {
     public static final Position RIGHT_TARGET = new Position(DistanceUnit.INCH, 15.56, -12.76, 0, 0);
     public static final Position LEFT_TARGET = new Position(DistanceUnit.INCH, -15.56, -12.76, 0, 0);
 
-    public static final Pose RIGHT_CORNER_POSE = new Pose( 64.75, -62.4, AngleUnit.Pif);
-    public static final Pose LEFT_CORNER_POSE = new Pose(-64.75, -62.4, AngleUnit.Pif);
+    public static final Pose RIGHT_CORNER_POSE = new Pose( 64.75, -62.4, -AngleUnit.Pif/2);
+    public static final Pose LEFT_CORNER_POSE = new Pose(-64.75, -62.4, -AngleUnit.Pif/2);
 
     public Pose2D test;
     public static Position getTargetFromPos(double x, double y) {

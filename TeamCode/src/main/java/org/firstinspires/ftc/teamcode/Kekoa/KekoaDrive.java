@@ -137,9 +137,7 @@ public class KekoaDrive extends LinearOpMode {
     }
 
     private boolean flywheelAtSpeed() {
-        double goal = shooter.getGoal();
-        double velocity = Math.abs(shooter.getVelocity());
-        return goal > 0 && velocity >= goal * Shooter.READY_AT && velocity <= goal * (2 - Shooter.READY_AT);
+        return shooter.atSpeed();
     }
 
     private void runMultiplierButtons() {
