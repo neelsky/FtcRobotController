@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 public class Shooter {
     public static double P = 0.005;
@@ -19,13 +20,14 @@ public class Shooter {
     public static double TABLE_START_IN = 25;
     public static double TABLE_STEP_IN = 5;
     public static int[] SPEED_TABLE = {
-            693, 701, 708, 715, 723, 730, 702,
-            735, 748, 760, 773, 786, 798, 781,
-            764, 866, 873, 881, 888, 895, 903
+            693, 701, 678, 665, 663, 670, 702,
+            715, 728, 750, 763, 786, 798, 801,
+
     };
     public static int DEFAULT_VELOCITY = 600;
     public static int MAX_VELOCITY = 1000;
     public static double READY_AT = 0.97;
+    public static double TOO_FAST_AT = 1.04;
     public static double FULL_POWER_BELOW = 0.95;
     public static double NOMINAL_VOLTS = 12.0;
     public static double MAXED_OUT_S = 0.5;
@@ -33,6 +35,8 @@ public class Shooter {
 
     private final DcMotorEx outtake;
     private final ElapsedTime loopTimer = new ElapsedTime();
+    private double distanceInches = 0;
+    private boolean started = false;
     private int goalVelocity = 0;
     private int lastGoal = 0;
     private double velocity = 0;
@@ -111,8 +115,21 @@ public class Shooter {
         return power;
     }
 
+    public double getDistanceInches() {
+        return distanceInches;
+    }
+
+    public void setDistanceInches(double distanceInches) {
+        this.distanceInches = distanceInches;
+        if (started) {
+            this.goalVelocity = velocityForDistance(this.distanceInches);
+        } else {
+            this.goalVelocity = 0;
+        }
+    }
+
     public boolean atSpeed() {
-        return goalVelocity > 0 && velocity >= goalVelocity * READY_AT && velocity <= goalVelocity * (2 - READY_AT);
+        return goalVelocity > 0 && velocity >= goalVelocity * READY_AT && velocity <= goalVelocity * TOO_FAST_AT;
     }
 
     public boolean isMaxedOut() {
@@ -165,8 +182,9 @@ public class Shooter {
             maxedOut = false;
             return;
         }
-        if (!fullPowerBefore) {
+        if (!fullPowerBefore || velocity < velocityAtFullPowerStart * (1 - 3 * MAXED_OUT_RISE)) {
             fullPowerBefore = true;
+            maxedOut = false;
             fullPowerTimer.reset();
             velocityAtFullPowerStart = velocity;
         } else if (fullPowerTimer.seconds() >= MAXED_OUT_S) {
@@ -177,13 +195,20 @@ public class Shooter {
     }
 
     public void stop() {
+        started = false;
         goalVelocity = 0;
         power = 0;
         outtake.setPower(0);
     }
 
+    public void start() {
+        started = true;
+    }
+
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("flywheel", "goal %d | now %.0f | power %.2f | battery %.1f V", goalVelocity, velocity, power, volts);
+        telemetry.addData("flywheel motor itself", "mode %s | power %.2f | current %.1f A",
+                outtake.getMode(), outtake.getPower(), outtake.getCurrent(CurrentUnit.AMPS));
         if (maxedOut) {
             telemetry.addLine(String.format("FLYWHEEL MAXED OUT at %.0f, can't reach %d: charge the battery or lower that speed", velocity, goalVelocity));
         }

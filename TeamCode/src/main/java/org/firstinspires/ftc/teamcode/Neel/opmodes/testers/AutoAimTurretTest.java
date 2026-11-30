@@ -7,9 +7,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.Drivetrain;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Drivetrain;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.turret.AutoAimTurret;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.AutoAimTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 /**
@@ -41,14 +41,29 @@ public class AutoAimTurretTest extends LinearOpMode {
         telemetry.addLine("  Gamepad 1 X          : Reset Odometry to LEFT Corner");
         telemetry.addLine("  Gamepad 1 B          : Reset Odometry to RIGHT Corner");
         telemetry.addLine("  Gamepad 1 Y          : Reset Odometry to Field Center");
+        telemetry.addLine("  Gamepad 1 Dpad Up/Down    : P +/- 0.01");
+        telemetry.addLine("  Gamepad 1 Dpad Right/Left : D +/- 0.01");
         telemetry.update();
 
-        waitForStart();
+        while (opModeInInit()) {
+            if (gamepad1.x) {
+                autoAimTurret.setAlliance(Alliance.BLUE);
+            }
+            if (gamepad1.b) {
+                autoAimTurret.setAlliance(Alliance.RED);
+            }
+            telemetry.addData("ALLIANCE", "%s   (gamepad 1: X = blue, B = red)", autoAimTurret.getAlliance());
+            telemetry.update();
+        }
         follower.startTeleopDrive();
 
         boolean xWasPressed = false;
         boolean bWasPressed = false;
         boolean yWasPressed = false;
+        boolean upWasPressed = false;
+        boolean downWasPressed = false;
+        boolean rightWasPressed = false;
+        boolean leftWasPressed = false;
 
         while (opModeIsActive()) {
             follower.update();
@@ -70,6 +85,23 @@ public class AutoAimTurretTest extends LinearOpMode {
                 follower.setPose(new Pose(0, 0, AngleUnit.Pif));
             }
 
+            if (gamepad1.dpad_up && !upWasPressed) {
+                autoAimTurret.setP(autoAimTurret.getP() + 0.01);
+            }
+            if (gamepad1.dpad_down && !downWasPressed) {
+                autoAimTurret.setP(Math.max(0, autoAimTurret.getP() - 0.01));
+            }
+            if (gamepad1.dpad_right && !rightWasPressed) {
+                autoAimTurret.setD(autoAimTurret.getD() + 0.01);
+            }
+            if (gamepad1.dpad_left && !leftWasPressed) {
+                autoAimTurret.setD(Math.max(0, autoAimTurret.getD() - 0.01));
+            }
+            upWasPressed = gamepad1.dpad_up;
+            downWasPressed = gamepad1.dpad_down;
+            rightWasPressed = gamepad1.dpad_right;
+            leftWasPressed = gamepad1.dpad_left;
+
             xWasPressed = gamepad1.x;
             bWasPressed = gamepad1.b;
             yWasPressed = gamepad1.y;
@@ -82,6 +114,8 @@ public class AutoAimTurretTest extends LinearOpMode {
             telemetry.addData("Status", "Running");
             telemetry.addData("Robot Pose", "X: %.1f in, Y: %.1f in, Heading: %.1f°",
                     currentPose.getX(), currentPose.getY(), Math.toDegrees(currentPose.getHeading()));
+            telemetry.addData(" P", "%.2f", autoAimTurret.getP());
+            telemetry.addData(" D", "%.2f", autoAimTurret.getD());
             autoAimTurret.addTelemetry(telemetry);
             telemetry.update();
         }

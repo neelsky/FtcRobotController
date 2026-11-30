@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Intake;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Transfer;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Transfer;
 
 @TeleOp(name = "Shooter Tuner", group = "Glitch")
 public class ShooterTuner extends LinearOpMode {

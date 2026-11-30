@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.aim.OdometryA
 
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
+@Deprecated
 public class Turret {
     public static double TURRET_ZERO_POS = 0.5;
     public static double TURRET_DEGREES_PER_UNIT = 305;
@@ -201,6 +202,9 @@ public class Turret {
         double cameraYaw = Math.toDegrees(robot.getHeading()) + TURRET_ZERO_FROM_FRONT_DEG + turretInPicture;
         double[] pivot = OdometryAim.pivotOnField(robot, PIVOT_FORWARD_IN, PIVOT_LEFT_IN);
         double[] tags = limelight.tagsMiddleOnField(cameraYaw, pivot[0], pivot[1]);
+        if (tags == null) {
+            return;
+        }
         double[] center = odometry.tagsSeen(tags[0], tags[1], limelight.getCell(), limelight.isUpCell());
         double centerTx = wrapDegrees(cameraYaw - Math.toDegrees(Math.atan2(center[1] - pivot[1], center[0] - pivot[0])));
         cameraAgrees = !settled || !odometry.isStill(STILL_SPEED_IN_PER_S, STILL_TURN_DEG_PER_S) || Math.abs(AIM_TRIM_DEG - centerTx) <= CAMERA_AGREE_DEG;

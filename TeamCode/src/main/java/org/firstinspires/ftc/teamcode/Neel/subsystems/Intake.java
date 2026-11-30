@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+@Deprecated
 public class Intake {
     public static double IN_POWER = -0.7;
     public static double OUT_POWER = 0.7;

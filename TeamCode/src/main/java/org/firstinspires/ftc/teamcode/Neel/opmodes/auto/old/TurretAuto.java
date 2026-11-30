@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
+package org.firstinspires.ftc.teamcode.Neel.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
@@ -7,12 +7,11 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.Neel.opmodes.teleops.OdometryTurretShooting;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Drivetrain;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Intake;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Transfer;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Transfer;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.StatusLight;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Turret;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.aim.LimelightAim;
@@ -208,12 +207,12 @@ public abstract class TurretAuto extends LinearOpMode {
     }
 
     private void setShotGoal() {
-        double velocity = aim.isAimKnown() ? OdometryTurretShooting.shotVelocityFor(aim.getDistanceToCell()) : -1;
-        if (velocity > 0) {
-            shooter.setGoal((int) Math.round(velocity));
-        } else {
-            shooter.useDefaultIfOff();
-        }
+//        double velocity = aim.isAimKnown() ? OdometryTurretShooting.shotVelocityFor(aim.getDistanceToCell()) : -1;
+//        if (velocity > 0) {
+//            shooter.setGoal((int) Math.round(velocity));
+//        } else {
+//            shooter.useDefaultIfOff();
+//        }
     }
 
     private void updateLight() {

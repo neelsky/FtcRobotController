@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap;
 import java.util.ArrayList;
 import java.util.List;
 
+@Deprecated
 public class LimelightAim {
     public static int PIPELINE = 0;
     public static double MAX_AGE_MS = 150;
@@ -21,6 +22,7 @@ public class LimelightAim {
     public static double DISTANCE_SCALE = 1.0;
     public static double ROW_MEMORY_S = 30;
     public static double TAG_BIAS_LEARN = 0.1;
+    public static double OUTLIER_IN = 8;
 
     private final Limelight3A limelight;
     private Alliance alliance;
@@ -190,27 +192,43 @@ public class LimelightAim {
     public double[] tagsMiddleOnField(double cameraYawDeg, double pivotX, double pivotY) {
         int n = mineTags.size();
         double[] range = new double[n];
-        double mean = 0;
+        double[] corrected = new double[n];
         for (int i = 0; i < n; i++) {
             double[] t = mineTags.get(i);
             range[i] = Math.hypot(t[1] - lastPivotF, t[2] - lastPivotL);
-            mean += range[i] - tagBias[(int) t[7]];
+            corrected[i] = range[i] - tagBias[(int) t[7]];
         }
-        mean /= n;
+        double[] sorted = corrected.clone();
+        java.util.Arrays.sort(sorted);
+        double middle = n % 2 == 1 ? sorted[n / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+        double mean = 0;
+        int used = 0;
+        for (int i = 0; i < n; i++) {
+            if (Math.abs(corrected[i] - middle) <= OUTLIER_IN) {
+                mean += corrected[i];
+                used++;
+            }
+        }
+        if (used == 0) {
+            return null;
+        }
+        mean /= used;
         double sumX = 0;
         double sumY = 0;
         for (int i = 0; i < n; i++) {
+            if (Math.abs(corrected[i] - middle) > OUTLIER_IN) {
+                continue;
+            }
             double[] t = mineTags.get(i);
             int slot = (int) t[7];
-            double corrected = range[i] - tagBias[slot];
             double bearing = Math.toRadians(cameraYawDeg - t[5]);
-            sumX += pivotX + corrected * Math.cos(bearing) - t[6];
-            sumY += pivotY + corrected * Math.sin(bearing);
-            if (n >= 2) {
+            sumX += pivotX + corrected[i] * Math.cos(bearing) - t[6];
+            sumY += pivotY + corrected[i] * Math.sin(bearing);
+            if (used >= 2) {
                 tagBias[slot] += TAG_BIAS_LEARN * ((range[i] - mean) - tagBias[slot]);
             }
         }
-        return new double[]{sumX / n, sumY / n};
+        return new double[]{sumX / used, sumY / used};
     }
 
     private int nearerCell(List<double[]> tags) {

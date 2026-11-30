@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.raahi.autos.blue;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
@@ -29,6 +30,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 
 
+@Disabled
 @Autonomous(name = "Red Parking Wait V1", group = "Auto")
 public class redParkingWait extends LinearOpMode {
 

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Neel.subsystems.turret;
+package org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -66,7 +66,7 @@ public class BasicTurret {
    * Moves the turret back to 0 degrees (zero position 0.5).
    */
   public void init() {
-    setAngle(0.0);
+//    setAngle(0.0);
     setAngle(getCurrentAngleDeg());
   }
 
