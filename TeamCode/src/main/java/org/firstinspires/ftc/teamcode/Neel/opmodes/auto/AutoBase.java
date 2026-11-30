@@ -22,28 +22,44 @@ public abstract class AutoBase extends LinearOpMode {
   public static double MAX_AUTO_TIME_S = 27;
   public static double DEFAULT_PATH_TIMEOUT_S = 4;
   public static double DEFAULT_DRIVE_MAX_POWER = 1.0;
+  public static double AIM_GRACE_S = 0.3;
+  public static double MAX_SPIN_UP_WAIT_S = 2;
+  public static double TAG_FRESH_MS = 150;
 
   protected RobotContainer robot;
+  protected final ElapsedTime matchTimer = new ElapsedTime();
+  protected double shootDeadlineS = MAX_AUTO_TIME_S;
 
   protected abstract Alliance alliance();
+
   public void initRobot(Pose startingPose) {
     telemetry.setMsTransmissionInterval(11);
-
     robot = new RobotContainer(hardwareMap, alliance());
     robot.setPose(startingPose);
   }
 
   public void inInit() {
     telemetry.addLine("Ready. Press START.");
-
     robot.update();
-
     telemetry.update();
+  }
+
+  public boolean startMatch() {
+    if (isStopRequested() || !opModeIsActive()) {
+      robot.stop();
+      return false;
+    }
+    matchTimer.reset();
+    return true;
+  }
+
+  public boolean timeLeft(double untilS) {
+    return opModeIsActive() && matchTimer.seconds() < untilS;
   }
 
   public void waitForAim(double timeoutInSec) {
     ElapsedTime timer = new ElapsedTime();
-    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
+    while (opModeIsActive() && timer.seconds() < timeoutInSec) {
       robot.update();
       if (robot.turret.isAimed()) {
         break;
@@ -51,12 +67,11 @@ public abstract class AutoBase extends LinearOpMode {
       telemetry.addData("aiming", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
-    telemetry.addData("aiming", "READY");
-    telemetry.update();
   }
+
   public void waitForFlywheel(double timeoutInSec) {
     ElapsedTime timer = new ElapsedTime();
-    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
+    while (opModeIsActive() && timer.seconds() < timeoutInSec) {
       robot.update();
       if (robot.shooter.atSpeed()) {
         break;
@@ -64,12 +79,11 @@ public abstract class AutoBase extends LinearOpMode {
       telemetry.addData("flywheel", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
-    telemetry.addData("flywheel", "READY");
-    telemetry.update();
   }
+
   public void waitForTag(double timeoutInSec) {
     ElapsedTime timer = new ElapsedTime();
-    while(opModeIsActive() &&  timer.seconds() < timeoutInSec) {
+    while (opModeIsActive() && timer.seconds() < timeoutInSec) {
       robot.update();
       if (robot.turret.isTagVisible()) {
         break;
@@ -77,16 +91,73 @@ public abstract class AutoBase extends LinearOpMode {
       telemetry.addData("wait for tag", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
-    telemetry.addData("wait for tag", "FOUND");
-    telemetry.update();
   }
+
+  public void waitSeconds(double seconds) {
+    ElapsedTime timer = new ElapsedTime();
+    while (opModeIsActive() && timer.seconds() < seconds) {
+      robot.update();
+      telemetry.update();
+    }
+  }
+
+  public boolean seesTags(double seconds, int readingsNeeded) {
+    int readings = 0;
+    ElapsedTime timer = new ElapsedTime();
+    while (opModeIsActive() && timer.seconds() < seconds) {
+      robot.update();
+      if (robot.turret.isTagVisible() && robot.turret.getVision().isNewFrame()
+          && robot.turret.getVision().getFrameAgeMs() <= TAG_FRESH_MS) {
+        readings++;
+      }
+      telemetry.addData("tag readings", "%d (need %d)", readings, readingsNeeded);
+      telemetry.update();
+      if (readings >= readingsNeeded) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public void aimAndShoot() {
+    aimAndShoot(SHOOT_TIME_S);
+  }
+
+  public void aimAndShoot(double shootSeconds) {
     robot.shooter.start();
-    waitForAim(AIM_TIMEOUT_S);
-    waitForFlywheel(FLYWHEEL_TIMEOUT_S);
-    robot.startShooting();
-    sleep((long)(SHOOT_TIME_S*1000));
+    robot.transfer.startFeeding();
+    robot.intake.reverse();
+    ElapsedTime waitTimer = new ElapsedTime();
+    ElapsedTime shootTimer = new ElapsedTime();
+    ElapsedTime sinceAimed = new ElapsedTime();
+    boolean aimedOnce = false;
+    boolean started = false;
+    while (opModeIsActive() && matchTimer.seconds() < shootDeadlineS) {
+      robot.update();
+      if (robot.turret.isAimed()) {
+        aimedOnce = true;
+        sinceAimed.reset();
+      }
+      boolean aimedRecently = aimedOnce && sinceAimed.seconds() <= AIM_GRACE_S;
+      robot.transfer.runFeeder(robot.shooter, aimedRecently);
+      if (!started && (robot.transfer.isFeeding() || waitTimer.seconds() >= MAX_SPIN_UP_WAIT_S)) {
+        started = true;
+        shootTimer.reset();
+      }
+      if (started && shootTimer.seconds() >= shootSeconds) {
+        break;
+      }
+      telemetry.addData("shooting", started ? String.format("%.1f / %.1f s", shootTimer.seconds(), shootSeconds)
+          : String.format("waiting %.1f s for %s", waitTimer.seconds(), !robot.shooter.atSpeed() ? "flywheel speed" : "the turret"));
+      robot.addTelemetry(telemetry);
+      telemetry.update();
+    }
     robot.stopShooting();
+    robot.intake.stop();
+  }
+
+  public void startIntake() {
+    robot.intake.start();
   }
 
   public void logStep(int step, String description) {
@@ -99,6 +170,9 @@ public abstract class AutoBase extends LinearOpMode {
   }
 
   public void driveTo(Pose target, double maxPower, double timeoutS) {
+    if (!opModeIsActive()) {
+      return;
+    }
     robot.follower.updatePose();
     Pose from = robot.follower.getPose();
     double endHeading = from.getHeading()
@@ -112,6 +186,7 @@ public abstract class AutoBase extends LinearOpMode {
 
     ElapsedTime timer = new ElapsedTime();
     while (opModeIsActive() && robot.follower.isBusy() && timer.seconds() < timeoutS) {
+      robot.follower.update();
       robot.update();
       PoseKeeper.save(robot.follower.getPose(), alliance());
 
@@ -121,5 +196,12 @@ public abstract class AutoBase extends LinearOpMode {
     }
     robot.follower.breakFollowing();
     robot.drivetrain.stop();
+  }
+
+  public void finish() {
+    robot.follower.breakFollowing();
+    robot.drivetrain.stop();
+    robot.stop();
+    logStep(99, "Done");
   }
 }

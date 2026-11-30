@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
@@ -16,32 +17,33 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
  */
 public abstract class BasicAuto extends AutoBase {
 
-  private final ElapsedTime matchTimer = new ElapsedTime();
+  public static Pose START_POSE = new Pose(-FieldMap.DEFAULT_START_POSE.getX(), FieldMap.DEFAULT_START_POSE.getY(), FieldMap.DEFAULT_START_POSE.getHeading());
 
   @Override
   public void runOpMode() throws InterruptedException {
-    initRobot(FieldMap.DEFAULT_START_POSE);
+    initRobot(START_POSE);
 
     while (opModeInInit()) {
+      telemetry.addLine("START: RIGHT wall, one tile from the corner, intake facing your drive team.");
       inInit();
     }
-    if (isStopRequested()) {
-      robot.stop();
+    if (!startMatch()) {
+      return;
     }
-    matchTimer.reset();
 
-    while(matchTimer.seconds() < MAX_AUTO_TIME_S) {
-      robot.intake.start();
+    while(opModeIsActive() && matchTimer.seconds() < MAX_AUTO_TIME_S) {
       logStep(1, "Shooting");
       aimAndShoot();
       logStep(2, "Corner Pickup");
+      robot.intake.start();
       driveTo(FieldMap.RIGHT_CORNER_POSE);
       logStep(3, "Go back to shooting spot");
       robot.shooter.start();
-      driveTo(FieldMap.DEFAULT_START_POSE);
+      driveTo(START_POSE);
       logStep(4, "Shooting");
       aimAndShoot();
     }
+    robot.stop();
     logStep(5, "Parking");
 //      driveTo(FieldMap.PARKING_POSE);
     logStep(6, "Done");

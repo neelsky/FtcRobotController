@@ -25,7 +25,7 @@ public abstract class DefaultDrive extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         telemetry.setMsTransmissionInterval(11);
-        robot = new RobotContainer(hardwareMap, Alliance.BLUE);
+        robot = new RobotContainer(hardwareMap, alliance());
 
         while (opModeInInit()) {
             opInit();
@@ -37,7 +37,8 @@ public abstract class DefaultDrive extends LinearOpMode {
 
             runMultiplierButtons();
 
-            if (gamepad2.right_trigger > 0.1) {
+            boolean shooting = gamepad2.right_trigger > 0.1;
+            if (shooting) {
                 robot.shooter.start();
             } else {
                 robot.shooter.stop();
@@ -45,6 +46,11 @@ public abstract class DefaultDrive extends LinearOpMode {
 
             if (gamepad2.left_trigger > 0.1) {
                 robot.transfer.forceFeed();
+            } else if (shooting) {
+                robot.transfer.runTriggerFeed(robot.shooter, true, robot.turret.isAimed());
+                if (robot.transfer.isFeeding()) {
+                    robot.intake.reverse();
+                }
             } else {
                 robot.transfer.runBackward();
             }

@@ -27,10 +27,11 @@ public abstract class WaitAndParkAuto extends AutoBase {
     }
     if (isStopRequested()) {
       robot.stop();
+      return;
     }
     matchTimer.reset();
 
-    while(matchTimer.seconds() < MAX_AUTO_TIME_S) {
+    while(opModeIsActive() && matchTimer.seconds() < MAX_AUTO_TIME_S) {
       logStep(1, "Wait for tag");
       waitForTag(20);
       logStep(2, "Shooting");

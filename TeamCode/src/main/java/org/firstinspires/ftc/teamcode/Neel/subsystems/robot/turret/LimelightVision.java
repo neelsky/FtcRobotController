@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
@@ -34,6 +35,8 @@ public class LimelightVision {
   private double angleToTarget = 0;
   private boolean freshTag = false;
   private double frameAgeMs = 1e9;
+  private long lastFrameTime = -1;
+  private boolean newFrame = false;
 
   private final List<Integer> tagPriority = Arrays.asList(
           32, 31, 33, 30,
@@ -42,24 +45,7 @@ public class LimelightVision {
           43, 44, 42, 45
   );
   private final Map<Integer, Integer> tagPriorityMap = new HashMap<Integer, Integer>();
-  private final Map<Integer, Double> tagOffsetMap = Map.ofEntries(
-          Map.entry(30, -0.17),
-          Map.entry(31, -0.07),
-          Map.entry(32, 0.07),
-          Map.entry(33, 0.17),
-          Map.entry(34, -0.17),
-          Map.entry(35, -0.07),
-          Map.entry(36, 0.07),
-          Map.entry(37, 0.17),
-          Map.entry(38, -0.17),
-          Map.entry(39, -0.07),
-          Map.entry(40, 0.07),
-          Map.entry(41, 0.17),
-          Map.entry(42, -0.17),
-          Map.entry(43, -0.07),
-          Map.entry(44, 0.07),
-          Map.entry(45, 0.17)
-  );
+  private final Map<Integer, Double> tagOffsetMap = new HashMap<Integer, Double>();
 
   private ArrayList<Integer> fidOrder = new ArrayList<>();
   private LLResultTypes.FiducialResult fidResult;
@@ -73,60 +59,72 @@ public class LimelightVision {
     for (int i = 0; i < tagPriority.size(); i++) {
       tagPriorityMap.put(tagPriority.get(i), i);
     }
+    double[] offsets = {-0.17, -0.07, 0.07, 0.17};
+    for (int id = 30; id <= 45; id++) {
+      tagOffsetMap.put(id, offsets[(id - 30) % 4]);
+    }
   }
 
   public void update() {
     // compute the angle and distance.
     LLResult result = limelight.getLatestResult();
+    newFrame = false;
     if (result == null || !result.isValid()) {
+      this.tagVisible = false;
+      this.freshTag = false;
+      return;
+    }
+
+    long frameTime = result.getControlHubTimeStampNanos();
+    newFrame = frameTime != lastFrameTime;
+    lastFrameTime = frameTime;
+    frameAgeMs = result.getStaleness() + result.getCaptureLatency() + result.getTargetingLatency();
+    freshTag = frameAgeMs <= MAX_CAMERA_FRAME_AGE_MS;
+    if (!freshTag) {
       this.tagVisible = false;
       return;
     }
 
-    List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+    List<LLResultTypes.FiducialResult> fiducials = new ArrayList<>();
+    for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
+      if (alliance.isHiveTag(fiducial.getFiducialId()) && tagPriorityMap.containsKey(fiducial.getFiducialId())) {
+        fiducials.add(fiducial);
+      }
+    }
     if (fiducials.size() == 0) {
       this.tagVisible = false;
       return;
     }
-    tagVisible = true;
-    fiducials.sort((a, b) -> {
-        Integer rankA = tagPriorityMap.get(a.getFiducialId());
-        if (rankA == null) {
-          return 1;
-        }
-        Integer rankB = tagPriorityMap.get(a.getFiducialId());
-        if (rankB == null) {
-          return -1;
-        }
-        return Integer.compare(tagPriorityMap.get(a.getFiducialId()), tagPriorityMap.get(b.getFiducialId()));
-    });
+    fiducials.sort((a, b) -> Integer.compare(tagPriorityMap.get(a.getFiducialId()), tagPriorityMap.get(b.getFiducialId())));
     fidOrder.clear();
     for (LLResultTypes.FiducialResult fiducial : fiducials) {
       fidOrder.add(fiducial.getFiducialId());
     }
 
     for (LLResultTypes.FiducialResult fiducial : fiducials) {
-      if (!alliance.isHiveTag(fiducial.getFiducialId())) {
+      Pose3D pose = fiducial.getTargetPoseRobotSpace();
+      if (pose == null) {
         continue;
       }
       fidResult = fiducial;
-      Pose3D pose = fiducial.getTargetPoseRobotSpace();
+      Position position = pose.getPosition();
       Double offset = this.tagOffsetMap.get(fiducial.getFiducialId());
       if (offset == null) offset = 0.0;
       double offsetAngleCoeff = Math.cos(pose.getOrientation().getYaw(AngleUnit.RADIANS));
-      double x = pose.getPosition().x - offset * offsetAngleCoeff;
-      double y = pose.getPosition().z;
-      this.angleToTarget = -AngleUnit.DEGREES.fromRadians(Math.atan(x / y));
+      double x = DistanceUnit.METER.fromUnit(position.unit, position.x) - offset * offsetAngleCoeff;
+      double y = DistanceUnit.METER.fromUnit(position.unit, position.z);
+      this.angleToTarget = -AngleUnit.DEGREES.fromRadians(Math.atan2(x, y));
 //      this.angleToTarget = -fiducial.getTargetXDegrees();
-      this.distanceToTarget = Math.hypot(x, y);
+      this.distanceToTarget = DistanceUnit.INCH.fromMeters(Math.hypot(x, y));
       this.tagUsed = fiducial.getFiducialId();
-      break;
+      this.tagVisible = true;
+      return;
     }
-
-
+    this.tagVisible = false;
   }
 
   public void addTelemetry(Telemetry telemetry) {
+    telemetry.addData("Alliance", "%s", alliance);
     telemetry.addData("Fid Order", "%s", fidOrder.toString());
 
 
@@ -134,6 +132,9 @@ public class LimelightVision {
       return;
     }
     telemetry.addData("Fid target degrees", "x:%.2f, y:%.2f", fidResult.getTargetXDegrees(), fidResult.getTargetYDegrees());
+    if (fidResult.getRobotPoseTargetSpace() == null) {
+      return;
+    }
     Position pose = fidResult.getRobotPoseTargetSpace().getPosition();
     YawPitchRollAngles orient = fidResult.getRobotPoseTargetSpace().getOrientation();
     telemetry.addData("Pose", "%s", pose.toString());
@@ -151,6 +152,10 @@ public class LimelightVision {
 
   public double getAngle() {
     return angleToTarget;
+  }
+
+  public boolean isNewFrame() {
+    return newFrame;
   }
 
   public boolean hasFreshTag() {
@@ -181,5 +186,7 @@ public class LimelightVision {
     tagVisible = false;
     tagUsed = 0;
     distanceToTarget = -1;
+    fidOrder.clear();
+    fidResult = null;
   }
 }
