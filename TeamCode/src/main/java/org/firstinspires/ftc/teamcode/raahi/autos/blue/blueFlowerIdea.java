@@ -33,7 +33,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 
 
-@Autonomous(name = "Blue Flower Idea V1", group = "Auto")
+@Autonomous(name = "Blue Flower Idea V9", group = "Auto")
 public class blueFlowerIdea extends LinearOpMode {
 
 
