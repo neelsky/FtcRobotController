@@ -210,24 +210,8 @@ public abstract class AutoBase extends LinearOpMode {
   }
 
   public boolean checkTimeout(){
-    if(matchTimer.seconds() >= MAX_AUTO_TIME_S){
-      return true;
-    }else{
-      return false;
-    }
+    return matchTimer.seconds() >= MAX_AUTO_TIME_S;
   }
-
-  public void waitForIntake(double time){
-    double currentSecondsOld = matchTimer.seconds();
-    double currentSeconds = matchTimer.seconds();
-    while(currentSeconds < currentSecondsOld + time){
-      currentSeconds = matchTimer.seconds();
-      robot.intake.start();
-      sleep(100);
-    }
-  }
-
-
 
 
 }

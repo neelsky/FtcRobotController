@@ -114,10 +114,10 @@ public class ShotTableTuner extends LinearOpMode {
 
             // Odometry Reset Controls
             if (gamepad1.x) {
-                follower.setPose(FieldMap.LEFT_CORNER_POSE);
+                follower.setPose(FieldMap.LEFT_CORNER_RESET_POSE);
             }
             if (gamepad1.b) {
-                follower.setPose(FieldMap.RIGHT_CORNER_POSE);
+                follower.setPose(FieldMap.RIGHT_CORNER_RESET_POSE);
             }
             if (gamepad1.y) {
                 follower.setPose(new Pose(0, 0, -AngleUnit.Pif/2));

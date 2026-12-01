@@ -65,10 +65,10 @@ public abstract class DefaultDrive extends LinearOpMode {
             }
 
             if (gamepad1.y) {
-                robot.follower.setPose(FieldMap.LEFT_CORNER_POSE);
+                robot.follower.setPose(FieldMap.LEFT_CORNER_RESET_POSE);
             }
             if (gamepad1.a) {
-                robot.follower.setPose(FieldMap.RIGHT_CORNER_POSE);
+                robot.follower.setPose(FieldMap.RIGHT_CORNER_RESET_POSE);
             }
 
             robot.addTelemetry(telemetry);

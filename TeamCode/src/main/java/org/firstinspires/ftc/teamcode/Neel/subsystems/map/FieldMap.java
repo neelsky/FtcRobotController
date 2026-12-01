@@ -4,7 +4,6 @@ import com.pedropathing.geometry.Pose;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 /**
@@ -25,13 +24,13 @@ public class FieldMap {
     public static final Position RIGHT_TARGET = new Position(DistanceUnit.INCH, 15.56, -12.76, 0, 0);
     public static final Position LEFT_TARGET = new Position(DistanceUnit.INCH, -15.56, -12.76, 0, 0);
 
-    public static final Pose RIGHT_CORNER_POSE = new Pose( 60.75, -60.75, 0);
-    public static final Pose LEFT_CORNER_POSE = new Pose(-60.75, -60.75, -AngleUnit.Pif/2);
-
+    public static final Pose RIGHT_CORNER_RESET_POSE = new Pose( 60.75, -60.75, -AngleUnit.Pif/2);
+    public static final Pose LEFT_CORNER_RESET_POSE = new Pose(-60.75, -60.75, -AngleUnit.Pif/2);
     public static final Pose DEFAULT_START_POSE = new Pose(60.75, -36.75, -AngleUnit.Pif/2);
     public static final Pose WAIT_START_POSE = new Pose(-60.75, -36.4, -AngleUnit.Pif/2);
-    public static final Pose RIGHT_CORNER_INTAKE_LINEUP_POSE = new Pose(38.75, -62, 0);
-    public static final Pose RIGHT_TARGET_SHOT_POSE = new Pose(-60.75, -36.75, AngleUnit.Pif);
+    public static final Pose RIGHT_CORNER_INTAKE_LINEUP_POSE = new Pose(50, -62, 0);
+    public static final Pose RIGHT_CORNER_INTAKE_END_POSE = new Pose( 60.75, -62, 0);
+    public static final Pose LEFT_TARGET_SHOT_POSE = new Pose(-60.75, -36.75, -AngleUnit.Pif/2);
 
 
 

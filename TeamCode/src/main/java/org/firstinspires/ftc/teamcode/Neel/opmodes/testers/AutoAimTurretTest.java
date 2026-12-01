@@ -28,9 +28,9 @@ public class AutoAimTurretTest extends LinearOpMode {
         Drivetrain drivetrain = new Drivetrain(hardwareMap, false);
         AutoAimTurret autoAimTurret = new AutoAimTurret(hardwareMap, Alliance.BLUE, follower);
 
-        Pose leftCornerPose = FieldMap.LEFT_CORNER_POSE;
+        Pose leftCornerPose = FieldMap.LEFT_CORNER_RESET_POSE;
 
-        Pose rightCornerPose = FieldMap.RIGHT_CORNER_POSE;
+        Pose rightCornerPose = FieldMap.RIGHT_CORNER_RESET_POSE;
 
         follower.setStartingPose(leftCornerPose);
 
