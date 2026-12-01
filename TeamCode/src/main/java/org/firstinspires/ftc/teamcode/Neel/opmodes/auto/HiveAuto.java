@@ -77,10 +77,10 @@ public abstract class HiveAuto extends AutoBase {
     logStep(3, "Picking up balls");
     robot.shooter.stop();
     startIntake();
-    driveTo(onField(BALLS_X, BALLS_END_Y + BALLS_SWEEP_IN, -90));
+    driveTo(onField(BALLS_X, BALLS_END_Y + BALLS_SWEEP_IN, -90), 0.7);
     driveTo(onField(BALLS_X, BALLS_END_Y, -90), INTAKE_MAX_POWER, SWEEP_TIMEOUT_S);
     waitSeconds(INTAKE_EXTRA_S);
-    driveTo(onField(BALLS_X - BALLS_BACK_OFF_IN, BALLS_END_Y + BALLS_SWEEP_IN, -90));
+    driveTo(onField(BALLS_X - BALLS_BACK_OFF_IN, BALLS_END_Y + BALLS_SWEEP_IN, -90), 0.7);
     robot.intake.stop();
 
     logStep(4, "Checking which cell is up");

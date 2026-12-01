@@ -169,6 +169,10 @@ public abstract class AutoBase extends LinearOpMode {
     driveTo(target, DEFAULT_DRIVE_MAX_POWER, DEFAULT_PATH_TIMEOUT_S);
   }
 
+  public void driveTo(Pose target, double maxPower) {
+    driveTo(target, maxPower, DEFAULT_PATH_TIMEOUT_S);
+  }
+
   public void driveTo(Pose target, double maxPower, double timeoutS) {
     if (!opModeIsActive()) {
       return;
@@ -204,4 +208,26 @@ public abstract class AutoBase extends LinearOpMode {
     robot.stop();
     logStep(99, "Done");
   }
+
+  public boolean checkTimeout(){
+    if(matchTimer.seconds() >= MAX_AUTO_TIME_S){
+      return true;
+    }else{
+      return false;
+    }
+  }
+
+  public void waitForIntake(double time){
+    double currentSecondsOld = matchTimer.seconds();
+    double currentSeconds = matchTimer.seconds();
+    while(currentSeconds < currentSecondsOld + time){
+      currentSeconds = matchTimer.seconds();
+      robot.intake.start();
+      sleep(100);
+    }
+  }
+
+
+
+
 }

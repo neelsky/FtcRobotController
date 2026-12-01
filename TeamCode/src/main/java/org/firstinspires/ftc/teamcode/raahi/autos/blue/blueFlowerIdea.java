@@ -21,7 +21,7 @@ import java.util.List;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Shooter;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Transfer;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.Transfer;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.turret.Turret;
 
 
