@@ -209,7 +209,6 @@ public abstract class AutoBase extends LinearOpMode {
     telemetry.addLine("Select Parking:");
     telemetry.addLine("dpad left = left Park");
     telemetry.addLine("dpad right = right Park");
-    telemetry.update();
     checkParking();
 
   }
