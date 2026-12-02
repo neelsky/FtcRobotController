@@ -13,7 +13,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.PoseKeeper;
-import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.RobotContainer;
 
 
@@ -30,7 +29,7 @@ public abstract class AutoBase extends LinearOpMode {
   public static double AIM_GRACE_S = 0.3;
   public static double MAX_SPIN_UP_WAIT_S = 2;
   public static double TAG_FRESH_MS = 150;
-  public static Pose THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
+  public static Pose autoParkPose = RIGHT_PARKING_POSE;
 
   protected RobotContainer robot;
   protected final ElapsedTime matchTimer = new ElapsedTime();
@@ -198,11 +197,13 @@ public abstract class AutoBase extends LinearOpMode {
 
   public Pose checkParking(){
     if(gamepad1.dpad_left){
-      THIS_AUTO_PARKING_POSE = LEFT_PARKING_POSE;
+      autoParkPose = LEFT_PARKING_POSE;
+      telemetry.addLine("Left confirmed");
     } else if (gamepad1.dpad_right) {
-      THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
+      autoParkPose = RIGHT_PARKING_POSE;
+      telemetry.addLine("Right confirmed");
     }
-    return THIS_AUTO_PARKING_POSE;
+    return autoParkPose;
   }
 
   public void parkingTelemetry(){

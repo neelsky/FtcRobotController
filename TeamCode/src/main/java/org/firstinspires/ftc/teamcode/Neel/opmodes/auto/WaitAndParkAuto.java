@@ -40,7 +40,7 @@ public abstract class WaitAndParkAuto extends AutoBase {
       aimAndShoot();
     };
     logStep(5, "Parking");
-    driveTo(FieldMap.THIS_AUTO_PARKING_POSE);
+    driveTo(autoParkPose);
     logStep(6, "Done");
     telemetry.addData("time elasped", matchTimer.seconds());
     telemetry.update();

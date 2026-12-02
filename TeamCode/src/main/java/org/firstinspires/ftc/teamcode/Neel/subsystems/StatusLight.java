@@ -9,9 +9,9 @@ import java.util.List;
 public class StatusLight {
     public static String LIGHT_1_NAME = "light1";
     public static String LIGHT_2_NAME = "light2";
-    public static double RED = 0;
-    public static double ORANGE = 0.125;
-    public static double YELLOW = 0.25;
+    public static double RED = 0.1;
+    public static double ORANGE = 0.2;
+    public static double YELLOW = 0.3;
     public static double GREEN = 0.5;
     public static double BLUE = 0.611;
 

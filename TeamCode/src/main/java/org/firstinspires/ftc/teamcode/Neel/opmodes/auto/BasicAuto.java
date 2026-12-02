@@ -49,7 +49,7 @@ public abstract class BasicAuto extends AutoBase {
       }
       driveTo(DEFAULT_START_POSE);
       robot.shooter.start();
-      sleep(1000);
+      waitForAim(1);
       if(robot.turret.isTagVisible()){
         logStep(3, "Right still up, go to right shot spot");
         driveTo(DEFAULT_START_POSE);
@@ -67,7 +67,7 @@ public abstract class BasicAuto extends AutoBase {
     }
     robot.stop();
     logStep(5, "Parking");
-    driveTo(FieldMap.THIS_AUTO_PARKING_POSE,0);
+    driveTo(autoParkPose,0);
     logStep(6, "Done");
     telemetry.addData("time elapsed", matchTimer.seconds());
     telemetry.update();
