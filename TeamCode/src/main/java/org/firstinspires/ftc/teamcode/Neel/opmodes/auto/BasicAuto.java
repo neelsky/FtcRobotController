@@ -31,10 +31,10 @@ public abstract class BasicAuto extends AutoBase {
 
     while(opModeIsActive()) {
       logStep(1, "Shooting");
+      robot.intake.start();
       aimAndShoot();
 
       logStep(2, "Corner Pickup");
-      robot.intake.start();
       driveTo(FieldMap.RIGHT_CORNER_INTAKE_LINEUP_POSE);
       driveTo(FieldMap.RIGHT_CORNER_INTAKE_END_POSE, 0.4);
       sleep(1000);

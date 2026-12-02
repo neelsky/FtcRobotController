@@ -126,34 +126,10 @@ public abstract class AutoBase extends LinearOpMode {
   public void aimAndShoot(double shootSeconds) {
     robot.shooter.start();
     robot.transfer.startFeeding();
-    robot.intake.reverse();
-    ElapsedTime waitTimer = new ElapsedTime();
-    ElapsedTime shootTimer = new ElapsedTime();
-    ElapsedTime sinceAimed = new ElapsedTime();
-    boolean aimedOnce = false;
-    boolean started = false;
-    while (opModeIsActive() && matchTimer.seconds() < shootDeadlineS) {
-      robot.update();
-      if (robot.turret.isAimed()) {
-        aimedOnce = true;
-        sinceAimed.reset();
-      }
-      boolean aimedRecently = aimedOnce && sinceAimed.seconds() <= AIM_GRACE_S;
-      robot.transfer.runFeeder(robot.shooter, aimedRecently);
-      if (!started && (robot.transfer.isFeeding() || waitTimer.seconds() >= MAX_SPIN_UP_WAIT_S)) {
-        started = true;
-        shootTimer.reset();
-      }
-      if (started && shootTimer.seconds() >= shootSeconds) {
-        break;
-      }
-      telemetry.addData("shooting", started ? String.format("%.1f / %.1f s", shootTimer.seconds(), shootSeconds)
-          : String.format("waiting %.1f s for %s", waitTimer.seconds(), !robot.shooter.atSpeed() ? "flywheel speed" : "the turret"));
-      robot.addTelemetry(telemetry);
-      telemetry.update();
-    }
+    waitForFlywheel(FLYWHEEL_TIMEOUT_S);
+    robot.startShooting();
+    sleep((long)shootSeconds*1000);
     robot.stopShooting();
-    robot.intake.stop();
   }
 
   public void startIntake() {
