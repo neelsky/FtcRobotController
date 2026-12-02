@@ -24,6 +24,7 @@ public abstract class BasicAuto extends AutoBase {
     while (opModeInInit()) {
       telemetry.addLine("START: RIGHT wall, one tile from the corner, intake facing your drive team.");
       inInit();
+      parkingTelemetry();
     }
     if (!startMatch()) {
       return;
@@ -59,7 +60,7 @@ public abstract class BasicAuto extends AutoBase {
     }
     robot.stop();
     logStep(5, "Parking");
-    driveTo(FieldMap.PARKING_POSE,0);
+    driveTo(FieldMap.THIS_AUTO_PARKING_POSE,0);
     logStep(6, "Done");
     telemetry.addData("time elapsed", matchTimer.seconds());
     telemetry.update();

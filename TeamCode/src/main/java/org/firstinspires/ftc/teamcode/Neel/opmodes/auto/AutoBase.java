@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
+import static org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap.LEFT_PARKING_POSE;
+import static org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap.RIGHT_PARKING_POSE;
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
 import com.pedropathing.geometry.BezierLine;
@@ -25,6 +27,7 @@ public abstract class AutoBase extends LinearOpMode {
   public static double AIM_GRACE_S = 0.3;
   public static double MAX_SPIN_UP_WAIT_S = 2;
   public static double TAG_FRESH_MS = 150;
+  public static Pose THIS_AUTO_PARKING_POSE;
 
   protected RobotContainer robot;
   protected final ElapsedTime matchTimer = new ElapsedTime();
@@ -213,5 +216,27 @@ public abstract class AutoBase extends LinearOpMode {
     return matchTimer.seconds() >= MAX_AUTO_TIME_S;
   }
 
+  public Pose checkParking(){
+    int i = 0;
+    while(i == 0){
+      if(gamepad1.dpad_left){
+        THIS_AUTO_PARKING_POSE = LEFT_PARKING_POSE;
+        i = 1;
+      } else if (gamepad1.dpad_right) {
+        THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
+        i = 1;
+      }
+    }
+    return THIS_AUTO_PARKING_POSE;
+
+  }
+
+  public void parkingTelemetry(){
+    telemetry.addLine("Select Parking:");
+    telemetry.addLine("dpad left = left Park");
+    telemetry.addLine("dpad right = right Park");
+    telemetry.update();
+    checkParking();
+  }
 
 }

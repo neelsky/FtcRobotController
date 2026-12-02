@@ -1,6 +1,8 @@
-package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
+package org.firstinspires.ftc.teamcode.Neel.opmodes.auto.old;
 
 import com.pedropathing.geometry.Pose;
+
+import org.firstinspires.ftc.teamcode.Neel.opmodes.auto.AutoBase;
 
 public abstract class HiveAuto extends AutoBase {
   public static double WALL_X = 64.75;
