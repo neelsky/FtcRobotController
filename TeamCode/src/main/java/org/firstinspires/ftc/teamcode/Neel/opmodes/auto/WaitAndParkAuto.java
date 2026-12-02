@@ -23,8 +23,9 @@ public abstract class WaitAndParkAuto extends AutoBase {
     initRobot(FieldMap.WAIT_START_POSE);
 
     while (opModeInInit()) {
-      inInit();
       parkingTelemetry();
+      inInit();
+
     }
     if (isStopRequested()) {
       robot.stop();

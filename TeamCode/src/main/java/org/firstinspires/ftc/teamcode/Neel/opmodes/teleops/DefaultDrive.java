@@ -49,7 +49,7 @@ public abstract class DefaultDrive extends LinearOpMode {
             } else if (shooting) {
                 robot.transfer.runTriggerFeed(robot.shooter, true, robot.turret.isAimed());
                 if (robot.transfer.isFeeding()) {
-                    robot.intake.reverse();
+                    robot.intake.start();
                 }
             } else {
                 robot.transfer.runBackward();
@@ -95,10 +95,10 @@ public abstract class DefaultDrive extends LinearOpMode {
 
     private void runIntakeButtons() {
         if (gamepad1.dpad_up) {
-            robot.intake.start();
+            robot.intake.reverse();
         }
         if (gamepad1.dpad_down) {
-            robot.intake.reverse();
+            robot.intake.start();
         }
         if (gamepad1.dpad_left) {
             robot.intake.stop();

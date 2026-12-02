@@ -10,9 +10,12 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.PoseKeeper;
+import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.RobotContainer;
+
 
 /**
  * Base class of all auto opmodes.
@@ -27,7 +30,7 @@ public abstract class AutoBase extends LinearOpMode {
   public static double AIM_GRACE_S = 0.3;
   public static double MAX_SPIN_UP_WAIT_S = 2;
   public static double TAG_FRESH_MS = 150;
-  public static Pose THIS_AUTO_PARKING_POSE;
+  public static Pose THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
 
   protected RobotContainer robot;
   protected final ElapsedTime matchTimer = new ElapsedTime();
@@ -39,6 +42,7 @@ public abstract class AutoBase extends LinearOpMode {
     telemetry.setMsTransmissionInterval(11);
     robot = new RobotContainer(hardwareMap, alliance());
     robot.setPose(startingPose);
+
   }
 
   public void inInit() {
@@ -128,7 +132,7 @@ public abstract class AutoBase extends LinearOpMode {
 
   public void aimAndShoot(double shootSeconds) {
     robot.shooter.start();
-    robot.transfer.startFeeding();
+    waitForAim(AIM_TIMEOUT_S);
     waitForFlywheel(FLYWHEEL_TIMEOUT_S);
     robot.startShooting();
     sleep((long)shootSeconds*1000);
@@ -193,18 +197,12 @@ public abstract class AutoBase extends LinearOpMode {
   }
 
   public Pose checkParking(){
-    int i = 0;
-    while(i == 0){
-      if(gamepad1.dpad_left){
-        THIS_AUTO_PARKING_POSE = LEFT_PARKING_POSE;
-        i = 1;
-      } else if (gamepad1.dpad_right) {
-        THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
-        i = 1;
-      }
+    if(gamepad1.dpad_left){
+      THIS_AUTO_PARKING_POSE = LEFT_PARKING_POSE;
+    } else if (gamepad1.dpad_right) {
+      THIS_AUTO_PARKING_POSE = RIGHT_PARKING_POSE;
     }
     return THIS_AUTO_PARKING_POSE;
-
   }
 
   public void parkingTelemetry(){
@@ -213,6 +211,7 @@ public abstract class AutoBase extends LinearOpMode {
     telemetry.addLine("dpad right = right Park");
     telemetry.update();
     checkParking();
+
   }
 
 }
