@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap.LEFT_PARKING_POSE;
-import static org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap.RIGHT_PARKING_POSE;
 import static org.firstinspires.ftc.teamcode.Neel.subsystems.old.FieldMap.wrapDegrees;
 
 import com.pedropathing.geometry.BezierLine;
@@ -14,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.PoseKeeper;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.robot.RobotContainer;
+
 
 
 /**
@@ -29,13 +29,17 @@ public abstract class AutoBase extends LinearOpMode {
   public static double AIM_GRACE_S = 0.3;
   public static double MAX_SPIN_UP_WAIT_S = 2;
   public static double TAG_FRESH_MS = 150;
-  public static Pose autoParkPose = RIGHT_PARKING_POSE;
+
 
   protected RobotContainer robot;
   protected final ElapsedTime matchTimer = new ElapsedTime();
   protected double shootDeadlineS = MAX_AUTO_TIME_S;
 
   protected abstract Alliance alliance();
+
+  protected Pose parkingPose() {
+    return LEFT_PARKING_POSE;
+  }
 
   public void initRobot(Pose startingPose) {
     telemetry.setMsTransmissionInterval(11);
@@ -63,16 +67,18 @@ public abstract class AutoBase extends LinearOpMode {
     return opModeIsActive() && matchTimer.seconds() < untilS;
   }
 
-  public void waitForAim(double timeoutInSec) {
+  public boolean waitForAim(double timeoutInSec) {
     ElapsedTime timer = new ElapsedTime();
     while (opModeIsActive() && timer.seconds() < timeoutInSec) {
       robot.update();
-      if (robot.turret.isAimed()) {
-        break;
+      if (robot.turret.isAimed() && robot.turret.isTagVisible()) {
+        telemetry.addData("aiming", "TARGET AIMED");
+        return true;
       }
       telemetry.addData("aiming", "waited %.1f sec", timer.seconds());
       telemetry.update();
     }
+    return false;
   }
 
   public void waitForFlywheel(double timeoutInSec) {
@@ -134,7 +140,7 @@ public abstract class AutoBase extends LinearOpMode {
     waitForAim(AIM_TIMEOUT_S);
     waitForFlywheel(FLYWHEEL_TIMEOUT_S);
     robot.startShooting();
-    sleep((long)shootSeconds*1000);
+    waitSeconds(shootSeconds);
     robot.stopShooting();
   }
 
@@ -195,23 +201,6 @@ public abstract class AutoBase extends LinearOpMode {
     return matchTimer.seconds() >= MAX_AUTO_TIME_S;
   }
 
-  public Pose checkParking(){
-    if(gamepad1.dpad_left){
-      autoParkPose = LEFT_PARKING_POSE;
-      telemetry.addLine("Left confirmed");
-    } else if (gamepad1.dpad_right) {
-      autoParkPose = RIGHT_PARKING_POSE;
-      telemetry.addLine("Right confirmed");
-    }
-    return autoParkPose;
-  }
 
-  public void parkingTelemetry(){
-    telemetry.addLine("Select Parking:");
-    telemetry.addLine("dpad left = left Park");
-    telemetry.addLine("dpad right = right Park");
-    checkParking();
-
-  }
 
 }

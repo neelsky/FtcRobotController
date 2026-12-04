@@ -23,7 +23,7 @@ public abstract class WaitAndParkAuto extends AutoBase {
     initRobot(FieldMap.WAIT_START_POSE);
 
     while (opModeInInit()) {
-      parkingTelemetry();
+
       inInit();
 
     }
@@ -40,7 +40,7 @@ public abstract class WaitAndParkAuto extends AutoBase {
       aimAndShoot();
     };
     logStep(5, "Parking");
-    driveTo(autoParkPose);
+    driveTo(parkingPose());
     logStep(6, "Done");
     telemetry.addData("time elasped", matchTimer.seconds());
     telemetry.update();

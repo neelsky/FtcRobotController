@@ -25,7 +25,7 @@ public abstract class BasicAuto extends AutoBase {
 
 
     while (opModeInInit()) {
-      parkingTelemetry();
+
       telemetry.addLine("START: RIGHT wall, one tile from the corner, intake facing your drive team.");
       inInit();
 
@@ -42,21 +42,19 @@ public abstract class BasicAuto extends AutoBase {
       logStep(2, "Corner Pickup");
       driveTo(FieldMap.RIGHT_CORNER_INTAKE_LINEUP_POSE);
       driveTo(FieldMap.RIGHT_CORNER_INTAKE_END_POSE, 0.4);
-      sleep(1000);
+      waitSeconds(1);
 
       if(checkTimeout()){
         break;
       }
       driveTo(DEFAULT_START_POSE);
       robot.shooter.start();
-      waitForAim(1);
-      if(robot.turret.isTagVisible()){
+      if(waitForAim(1)){
         logStep(3, "Right still up, go to right shot spot");
         driveTo(DEFAULT_START_POSE);
       } else {
         logStep(3, "Right not up, go to left shot spot");
         driveTo(LEFT_TARGET_SHOT_POSE);
-        sleep(1000);
       }
       if(checkTimeout()){
         break;
@@ -67,7 +65,7 @@ public abstract class BasicAuto extends AutoBase {
     }
     robot.stop();
     logStep(5, "Parking");
-    driveTo(autoParkPose,0);
+    driveTo(parkingPose());
     logStep(6, "Done");
     telemetry.addData("time elapsed", matchTimer.seconds());
     telemetry.update();
