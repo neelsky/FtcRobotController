@@ -134,8 +134,34 @@ public abstract class AutoBase extends LinearOpMode {
     waitForAim(AIM_TIMEOUT_S);
     waitForFlywheel(FLYWHEEL_TIMEOUT_S);
     robot.startShooting();
-    sleep((long)shootSeconds*1000);
+    robot.transfer.startFeeding();
+    ElapsedTime timer = new ElapsedTime();
+    while (opModeIsActive() && timer.seconds() < shootSeconds) {
+      robot.update();
+      robot.transfer.runFeeder(robot.shooter, true);
+      telemetry.addData("shooting", "%.1f / %.1f s", timer.seconds(), shootSeconds);
+      robot.addTelemetry(telemetry);
+      telemetry.update();
+    }
     robot.stopShooting();
+  }
+
+  public boolean seesCell(boolean rightCell, double seconds, int readingsNeeded) {
+    int readings = 0;
+    ElapsedTime timer = new ElapsedTime();
+    while (opModeIsActive() && timer.seconds() < seconds) {
+      robot.update();
+      if (robot.turret.getVision().isNewFrame() && robot.turret.getVision().seesCell(rightCell)) {
+        readings++;
+      }
+      telemetry.addData("looking for the " + (rightCell ? "RIGHT" : "LEFT") + " cell", "%d / %d   tags seen: %s",
+          readings, readingsNeeded, robot.turret.getVision().visibleTags());
+      telemetry.update();
+      if (readings >= readingsNeeded) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public void startIntake() {
