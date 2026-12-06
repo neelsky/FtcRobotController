@@ -35,7 +35,7 @@ public class FieldMap {
 
 
     public static final Pose LEFT_PARKING_POSE = new Pose(-46, -56.4, -AngleUnit.Pif/2);
-    public static final Pose RIGHT_PARKING_POSE = new Pose(-25, -56.4, -AngleUnit.Pif/2);
+    public static final Pose RIGHT_PARKING_POSE = new Pose(-23, -56.4, -AngleUnit.Pif/2);
 
     public static Position getTargetFromPos(double x, double y) {
         if (Math.abs(x) < Math.abs(RIGHT_TARGET.x) && Math.abs(y) < Math.abs(RIGHT_TARGET.y)) {

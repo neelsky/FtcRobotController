@@ -18,6 +18,6 @@ public class AutoBasePoses {
 
   public static final Pose PARKING_POSE = new Pose(-46, -56.4, -AngleUnit.Pif/2);
 
-  public static final Pose PARKING_LINEUP_POSE = new Pose(-52.75, -36.4, -AngleUnit.Pif/2);
+
 
 }

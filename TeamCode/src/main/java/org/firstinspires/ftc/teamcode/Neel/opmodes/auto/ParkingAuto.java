@@ -2,7 +2,12 @@ package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
 
 
+import static org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap.LEFT_PARKING_POSE;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import org.firstinspires.ftc.teamcode.Neel.opmodes.auto.AutoBasePoses;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 
@@ -16,13 +21,12 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
  * 4. shoot
  * 5. park
  */
-public abstract class ParkingAuto extends AutoBase {
 
-    private final ElapsedTime matchTimer = new ElapsedTime();
+public abstract class ParkingAuto extends AutoBase {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        initRobot(FieldMap.WAIT_START_POSE);
+        initRobot(AutoBasePoses.PARKING_AUTO_START_POSE);
 
         while (opModeInInit()) {
 
@@ -33,12 +37,13 @@ public abstract class ParkingAuto extends AutoBase {
             robot.stop();
             return;
         }
-        matchTimer.reset();
 
-        while(opModeIsActive() && matchTimer.seconds() < MAX_AUTO_TIME_S) {
-            logStep(1, "Parking");
-            driveTo(parkingPose());
-        }
+        waitForStart();
+
+
+        logStep(1, "Parking");
+        driveTo(LEFT_PARKING_POSE);
+
         telemetry.addData("time elasped", matchTimer.seconds());
         telemetry.update();
     }

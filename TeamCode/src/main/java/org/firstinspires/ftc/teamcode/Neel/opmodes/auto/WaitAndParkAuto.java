@@ -1,53 +1,44 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
-import static org.firstinspires.ftc.teamcode.Neel.opmodes.auto.AutoBasePoses.PARKING_LINEUP_POSE;
 
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 
-/**
- * A basic auto. Use this as template for new autos.
- *
- * starting at one tilt away from the cornor with pollent, intake facing pollent.
- * 1. shoot reload balls
- * 2. go to corner to pickup
- * 3. back to starting point
- * 4. shoot
- * 5. park
- */
+// Waits for an AprilTag, shoots once if detected in time, then parks
 public abstract class WaitAndParkAuto extends AutoBase {
 
-  private final ElapsedTime matchTimer = new ElapsedTime();
+  private static final double TAG_WAIT_TIMEOUT_S = 20;
 
   @Override
   public void runOpMode() throws InterruptedException {
     initRobot(FieldMap.WAIT_START_POSE);
 
     while (opModeInInit()) {
-
       inInit();
-
     }
-    if (isStopRequested()) {
-      robot.stop();
+    if (!startMatch()) {
       return;
     }
-    matchTimer.reset();
 
-    while(opModeIsActive() && matchTimer.seconds() < MAX_AUTO_TIME_S) {
+    try {
+      double shootingTimeS = AIM_TIMEOUT_S + FLYWHEEL_TIMEOUT_S + SHOOT_TIME_S;
+      double latestShotStartS = MAX_AUTO_TIME_S - DEFAULT_PATH_TIMEOUT_S - shootingTimeS;
+
       logStep(1, "Wait for tag");
-      waitForTag(20);
-      logStep(2, "Shooting");
-      aimAndShoot();
+      double tagWaitS = Math.min(TAG_WAIT_TIMEOUT_S, latestShotStartS - matchTimer.seconds());
+      if (seesTags(tagWaitS, 1) && timeLeft(latestShotStartS)) {
+        logStep(2, "Shooting");
+        aimAndShoot();
+      }
+
+      if (opModeIsActive()) {
+        logStep(3, "Parking");
+        driveTo(parkingPose());
+      }
+    } finally {
+      telemetry.addData("elapsed time", matchTimer.seconds());
+      finish();
     }
-    logStep(5, "Parking Lineup");
-    driveTo(PARKING_LINEUP_POSE);
-    logStep(6, "Parking");
-    driveTo(parkingPose());
-    logStep(7, "Done");
-    telemetry.addData("time elasped", matchTimer.seconds());
-    telemetry.update();
   }
 
 }

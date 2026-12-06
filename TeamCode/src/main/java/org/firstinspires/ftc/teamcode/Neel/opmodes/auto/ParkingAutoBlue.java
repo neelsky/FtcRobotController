@@ -8,15 +8,11 @@ import org.firstinspires.ftc.teamcode.Neel.subsystems.Alliance;
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
 
 
-@Autonomous(name = "Park Blue", group = "Glitch")
-public class ParkingAutoBlue extends WaitAndParkAuto {
+@Autonomous(name = "Park Blue V2", group = "Glitch")
+public class ParkingAutoBlue extends ParkingAuto {
     @Override
     protected Alliance alliance() {
         return Alliance.BLUE;
     }
 
-    @Override
-    protected Pose parkingPose() {
-        return FieldMap.LEFT_PARKING_POSE;
-    }
 }
