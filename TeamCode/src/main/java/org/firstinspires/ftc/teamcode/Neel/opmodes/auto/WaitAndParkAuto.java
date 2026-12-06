@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Neel.opmodes.auto;
 
+import static org.firstinspires.ftc.teamcode.Neel.opmodes.auto.AutoBasePoses.PARKING_LINEUP_POSE;
+
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Neel.subsystems.map.FieldMap;
@@ -38,10 +40,12 @@ public abstract class WaitAndParkAuto extends AutoBase {
       waitForTag(20);
       logStep(2, "Shooting");
       aimAndShoot();
-    };
-    logStep(5, "Parking");
+    }
+    logStep(5, "Parking Lineup");
+    driveTo(PARKING_LINEUP_POSE);
+    logStep(6, "Parking");
     driveTo(parkingPose());
-    logStep(6, "Done");
+    logStep(7, "Done");
     telemetry.addData("time elasped", matchTimer.seconds());
     telemetry.update();
   }

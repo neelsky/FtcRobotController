@@ -23,7 +23,7 @@ public abstract class AutoBase extends LinearOpMode {
   public static double AIM_TIMEOUT_S = 1;
   public static double FLYWHEEL_TIMEOUT_S = 3;
   public static double SHOOT_TIME_S = 3;
-  public static double MAX_AUTO_TIME_S = 27;
+  public static double MAX_AUTO_TIME_S = 25.5;
   public static double DEFAULT_PATH_TIMEOUT_S = 4;
   public static double DEFAULT_DRIVE_MAX_POWER = 1.0;
   public static double AIM_GRACE_S = 0.3;
@@ -144,23 +144,6 @@ public abstract class AutoBase extends LinearOpMode {
     robot.stopShooting();
   }
 
-  public boolean seesCell(boolean rightCell, double seconds, int readingsNeeded) {
-    int readings = 0;
-    ElapsedTime timer = new ElapsedTime();
-    while (opModeIsActive() && timer.seconds() < seconds) {
-      robot.update();
-      if (robot.turret.getVision().isNewFrame() && robot.turret.getVision().seesCell(rightCell)) {
-        readings++;
-      }
-      telemetry.addData("looking for the " + (rightCell ? "RIGHT" : "LEFT") + " cell", "%d / %d   tags seen: %s",
-          readings, readingsNeeded, robot.turret.getVision().visibleTags());
-      telemetry.update();
-      if (readings >= readingsNeeded) {
-        return true;
-      }
-    }
-    return false;
-  }
 
   public void startIntake() {
     robot.intake.start();

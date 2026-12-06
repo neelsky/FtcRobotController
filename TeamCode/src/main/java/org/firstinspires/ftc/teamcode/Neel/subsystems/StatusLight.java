@@ -24,8 +24,7 @@ public class StatusLight {
     private final StringBuilder missing = new StringBuilder();
 
     public StatusLight(HardwareMap hardwareMap) {
-        addLight(hardwareMap, new String[]{LIGHT_1_NAME, "light 1", "Light1", "Light 1", "light_1", "light"});
-        addLight(hardwareMap, new String[]{LIGHT_2_NAME, "light 2", "Light2", "Light 2", "light_2"});
+        addLight(hardwareMap, new String[]{LIGHT_1_NAME, "light 1", "light_2"});
     }
 
     private void addLight(HardwareMap hardwareMap, String[] names) {
